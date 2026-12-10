@@ -18,7 +18,12 @@ databaseUrl.searchParams.delete("channel_binding");
 //    (store-signal-api.crossml.in). We verify the chain against Amazon's RDS CA
 //    bundle (proves it's a genuine RDS cert, blocks MITM) but skip the hostname
 //    check, which can't pass through the proxy.
+
 function sslConfig(): PoolConfig["ssl"] {
+  // Local Postgres: no SSL needed, the connection never leaves this machine.
+  if (["localhost", "127.0.0.1"].includes(databaseUrl.hostname)) {
+    return false;
+  }
   if (databaseUrl.hostname.endsWith(".neon.tech")) {
     return { rejectUnauthorized: true };
   }
@@ -30,7 +35,6 @@ function sslConfig(): PoolConfig["ssl"] {
     checkServerIdentity: () => undefined,
   };
 }
-
 // A single shared pool. Exported so the tenant layer (src/lib/tenant-context.ts)
 // can run each request's queries in one transaction with a per-request
 // `SET LOCAL search_path` — see that file. Nothing else should import `pool`

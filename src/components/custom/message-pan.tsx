@@ -9,7 +9,8 @@ import {
   TyreRecommendation,
 } from "@/redux/api-slice/thread-slice";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { formatDateTime } from "@/lib/helpers";
 import { cn } from "@/lib/utils";
 import { MessageAppear } from "@/components/custom/message-appear";
@@ -44,6 +45,19 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Spinner } from "../ui/spinner";
+import { CombinationCards } from "@/components/custom/combination-card";
+
+const TABLE_COMPONENTS: Components = {
+  table: (props) => (
+    <div className="my-2 overflow-x-auto">
+      <table className="w-full border-collapse text-sm" {...props} />
+    </div>
+  ),
+  th: (props) => (
+    <th className="border px-2 py-1 text-left font-semibold" {...props} />
+  ),
+  td: (props) => <td className="border px-2 py-1" {...props} />,
+};
 
 /** "You" when `email` is the signed-in user, otherwise their name. */
 function whoIs(
@@ -940,7 +954,9 @@ export function MessagePan({
                 <div
                   className={cn(
                     "flex min-w-0 flex-row gap-2.5 md:w-full md:max-w-none",
-                    hasTyres || hasCartDetails
+                    hasTyres ||
+                      Boolean(message.json_content?.combinations?.length) ||
+                      hasCartDetails
                       ? "w-full max-w-full"
                       : "max-w-[82%]",
                   )}
@@ -983,7 +999,12 @@ export function MessagePan({
                         className="max-w-full min-w-0 text-sm wrap-anywhere text-foreground md:text-base"
                       >
                         {message.role === "assistant" ? (
-                          <ReactMarkdown>{message.message}</ReactMarkdown>
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={TABLE_COMPONENTS}
+                          >
+                            {message.message}
+                          </ReactMarkdown>
                         ) : (
                           <span className="whitespace-pre-wrap">
                             {message.message}
@@ -999,6 +1020,13 @@ export function MessagePan({
                     ) : null}
 
                     {hasTyres && tyres ? <TyreStrip tyres={tyres} /> : null}
+
+                    {message.role === "assistant" &&
+                    message.json_content?.combinations?.length ? (
+                      <CombinationCards
+                        combinations={message.json_content.combinations}
+                      />
+                    ) : null}
 
                     {hasCartDetails && cartDetails ? (
                       <CartCard
@@ -1173,7 +1201,9 @@ export function LiveMessagePan({
                   className={cn(
                     "flex max-w-[82%] min-w-0 gap-2.5",
                     isCustomer ? "flex-row" : "flex-row-reverse",
-                    hasTyres && "w-full",
+                    (hasTyres ||
+                      Boolean(message.json_content?.combinations?.length)) &&
+                      "w-full",
                   )}
                 >
                   <Avatar className="mt-1 h-7 w-7 shrink-0">
@@ -1214,7 +1244,12 @@ export function LiveMessagePan({
                         className={`max-w-full min-w-0 p-3 text-sm wrap-anywhere ${isCustomer ? "rounded-tl-none bg-primary text-primary-foreground" : "rounded-tr-none border border-border bg-secondary"}`}
                       >
                         {message.role === "assistant" ? (
-                          <ReactMarkdown>{message.message}</ReactMarkdown>
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={TABLE_COMPONENTS}
+                          >
+                            {message.message}
+                          </ReactMarkdown>
                         ) : (
                           <span className="whitespace-pre-wrap">
                             {message.message}
@@ -1261,6 +1296,14 @@ export function LiveMessagePan({
 
                     {hasTyres && tyres ? (
                       <TyreCards tyres={tyres} alignEnd={!isCustomer} />
+                    ) : null}
+
+                    {message.role === "assistant" &&
+                    message.json_content?.combinations?.length ? (
+                      <CombinationCards
+                        combinations={message.json_content.combinations}
+                        alignEnd
+                      />
                     ) : null}
 
                     {message.role === "assistant" &&

@@ -113,7 +113,29 @@ export type TyreRecommendation = {
   image_url?: string | null;
 };
 
+/** A tyre the tyre-selection assistant recommended, with extra details & combinations. */
+export type CombinationTyre = TyreRecommendation & {
+  image?: string | null;
+  availability?: boolean | null;
+  is_premium?: boolean | null;
+  eu_label?: {
+    wet_grip?: string | null;
+    rolling_resistance?: string | null;
+    noise_db?: number | null;
+  } | null;
+};
+
+/** A matched front and rear set for staggered fitments. */
+export type TyreCombination = {
+  brand?: string | null;
+  model?: string | null;
+  is_premium?: boolean | null;
+  front_tyres?: CombinationTyre[] | null;
+  rear_tyres?: CombinationTyre[] | null;
+};
+
 export type ThreadJsonContent = {
+  combinations?: TyreCombination[] | null;
   products?: ProductData[];
   /** Tyres recommended by the tyre-selection assistant. */
   recommendations?: TyreRecommendation[] | null;
