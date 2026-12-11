@@ -9,7 +9,8 @@ import {
   TyreRecommendation,
 } from "@/redux/api-slice/thread-slice";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { formatDateTime } from "@/lib/helpers";
 import { cn } from "@/lib/utils";
 import { MessageAppear } from "@/components/custom/message-appear";
@@ -44,6 +45,20 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Spinner } from "../ui/spinner";
+import { CombinationCards } from "@/components/custom/combination-card";
+import { PremiumBadge } from "@/components/custom/premium-badge";
+
+const TABLE_COMPONENTS: Components = {
+  table: (props) => (
+    <div className="my-2 overflow-x-auto">
+      <table className="w-full border-collapse text-sm" {...props} />
+    </div>
+  ),
+  th: (props) => (
+    <th className="border px-2 py-1 text-left font-semibold" {...props} />
+  ),
+  td: (props) => <td className="border px-2 py-1" {...props} />,
+};
 
 /** "You" when `email` is the signed-in user, otherwise their name. */
 function whoIs(
@@ -375,11 +390,15 @@ function TyreCards({
               data-index={idx}
               className={cn(
                 "flex shrink-0 basis-full snap-start flex-col overflow-hidden rounded-md border border-border bg-background min-[380px]:basis-[calc(50%-4px)] sm:basis-[calc(33.333%-6px)]",
+                "relative flex shrink-0 basis-full snap-start flex-col overflow-hidden rounded-md border border-border bg-background min-[380px]:basis-[calc(50%-4px)] sm:basis-[calc(33.333%-6px)]",
                 // An auto margin pushes a short row right, and drops to 0
                 // once the row overflows, so no card is ever cut off.
                 alignEnd && "first:ml-auto",
               )}
             >
+              {tyre.is_premium && (
+                <PremiumBadge className="absolute top-1.5 right-1.5 z-10 gap-0.5 border px-1.5 py-0.5 text-[9px] leading-none shadow-sm" />
+              )}
               <a
                 href={tyre.buy_link ?? undefined}
                 target="_blank"
@@ -553,6 +572,9 @@ function TyreStrip({ tyres }: { tyres: TyreRecommendation[] }) {
                     )}
                   >
                     {index + 1}
+                    {tyre.is_premium && (
+                      <PremiumBadge className="absolute top-1.5 right-1.5 z-10" />
+                    )}
                   </span>
                   {tyre.image_url ? (
                     <Image
@@ -626,6 +648,7 @@ function TyreStrip({ tyres }: { tyres: TyreRecommendation[] }) {
                       {tyre.price} {tyre.currency ?? ""}
                     </span>
                   )}
+                  {tyre.is_premium && <PremiumBadge />}
                 </span>
               </a>
             );
@@ -940,7 +963,9 @@ export function MessagePan({
                 <div
                   className={cn(
                     "flex min-w-0 flex-row gap-2.5 md:w-full md:max-w-none",
-                    hasTyres || hasCartDetails
+                    hasTyres ||
+                      Boolean(message.json_content?.combinations?.length) ||
+                      hasCartDetails
                       ? "w-full max-w-full"
                       : "max-w-[82%]",
                   )}
@@ -983,7 +1008,12 @@ export function MessagePan({
                         className="max-w-full min-w-0 text-sm wrap-anywhere text-foreground md:text-base"
                       >
                         {message.role === "assistant" ? (
-                          <ReactMarkdown>{message.message}</ReactMarkdown>
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={TABLE_COMPONENTS}
+                          >
+                            {message.message}
+                          </ReactMarkdown>
                         ) : (
                           <span className="whitespace-pre-wrap">
                             {message.message}
@@ -999,6 +1029,13 @@ export function MessagePan({
                     ) : null}
 
                     {hasTyres && tyres ? <TyreStrip tyres={tyres} /> : null}
+
+                    {message.role === "assistant" &&
+                    message.json_content?.combinations?.length ? (
+                      <CombinationCards
+                        combinations={message.json_content.combinations}
+                      />
+                    ) : null}
 
                     {hasCartDetails && cartDetails ? (
                       <CartCard
@@ -1173,7 +1210,9 @@ export function LiveMessagePan({
                   className={cn(
                     "flex max-w-[82%] min-w-0 gap-2.5",
                     isCustomer ? "flex-row" : "flex-row-reverse",
-                    hasTyres && "w-full",
+                    (hasTyres ||
+                      Boolean(message.json_content?.combinations?.length)) &&
+                      "w-full",
                   )}
                 >
                   <Avatar className="mt-1 h-7 w-7 shrink-0">
@@ -1214,7 +1253,12 @@ export function LiveMessagePan({
                         className={`max-w-full min-w-0 p-3 text-sm wrap-anywhere ${isCustomer ? "rounded-tl-none bg-primary text-primary-foreground" : "rounded-tr-none border border-border bg-secondary"}`}
                       >
                         {message.role === "assistant" ? (
-                          <ReactMarkdown>{message.message}</ReactMarkdown>
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={TABLE_COMPONENTS}
+                          >
+                            {message.message}
+                          </ReactMarkdown>
                         ) : (
                           <span className="whitespace-pre-wrap">
                             {message.message}
@@ -1261,6 +1305,14 @@ export function LiveMessagePan({
 
                     {hasTyres && tyres ? (
                       <TyreCards tyres={tyres} alignEnd={!isCustomer} />
+                    ) : null}
+
+                    {message.role === "assistant" &&
+                    message.json_content?.combinations?.length ? (
+                      <CombinationCards
+                        combinations={message.json_content.combinations}
+                        alignEnd
+                      />
                     ) : null}
 
                     {message.role === "assistant" &&
