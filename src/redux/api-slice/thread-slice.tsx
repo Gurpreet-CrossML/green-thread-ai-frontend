@@ -111,6 +111,7 @@ export type TyreRecommendation = {
   in_stock?: number | null;
   buy_link?: string | null;
   image_url?: string | null;
+  is_premium?: boolean | null;
 };
 
 /** A tyre the tyre-selection assistant recommended, with extra details & combinations. */

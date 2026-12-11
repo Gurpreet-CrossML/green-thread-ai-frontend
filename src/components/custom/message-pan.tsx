@@ -46,6 +46,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Spinner } from "../ui/spinner";
 import { CombinationCards } from "@/components/custom/combination-card";
+import { PremiumBadge } from "@/components/custom/premium-badge";
 
 const TABLE_COMPONENTS: Components = {
   table: (props) => (
@@ -389,11 +390,15 @@ function TyreCards({
               data-index={idx}
               className={cn(
                 "flex shrink-0 basis-full snap-start flex-col overflow-hidden rounded-md border border-border bg-background min-[380px]:basis-[calc(50%-4px)] sm:basis-[calc(33.333%-6px)]",
+                "relative flex shrink-0 basis-full snap-start flex-col overflow-hidden rounded-md border border-border bg-background min-[380px]:basis-[calc(50%-4px)] sm:basis-[calc(33.333%-6px)]",
                 // An auto margin pushes a short row right, and drops to 0
                 // once the row overflows, so no card is ever cut off.
                 alignEnd && "first:ml-auto",
               )}
             >
+              {tyre.is_premium && (
+                <PremiumBadge className="absolute top-1.5 right-1.5 z-10 gap-0.5 border px-1.5 py-0.5 text-[9px] leading-none shadow-sm" />
+              )}
               <a
                 href={tyre.buy_link ?? undefined}
                 target="_blank"
@@ -567,6 +572,9 @@ function TyreStrip({ tyres }: { tyres: TyreRecommendation[] }) {
                     )}
                   >
                     {index + 1}
+                    {tyre.is_premium && (
+                      <PremiumBadge className="absolute top-1.5 right-1.5 z-10" />
+                    ) }
                   </span>
                   {tyre.image_url ? (
                     <Image
@@ -640,6 +648,7 @@ function TyreStrip({ tyres }: { tyres: TyreRecommendation[] }) {
                       {tyre.price} {tyre.currency ?? ""}
                     </span>
                   )}
+                  {tyre.is_premium && <PremiumBadge />}
                 </span>
               </a>
             );

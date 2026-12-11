@@ -14,7 +14,7 @@ import type {
 import { cn } from "@/lib/utils";
 import { WetGripIcon } from "./WetGripIcon";
 import { RollingNoiseIcon } from "./RollingNoiseIcon";
-
+import { PremiumBadge } from "./premium-badge";
 const CHIP =
   "inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] [&_svg]:size-3";
 
@@ -141,11 +141,7 @@ function CombinationCard({ combination }: { combination: TyreCombination }) {
           {brand && <p className="text-xs text-muted-foreground">{brand}</p>}
           {model && <h3 className="truncate text-sm font-semibold">{model}</h3>}
         </div>
-        {premium && (
-          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-            Premium
-          </span>
-        )}
+        {premium && <PremiumBadge />}
       </header>
       <Axle title="Front axle" tyres={front} />
       <Axle title="Rear axle" tyres={rear} />
