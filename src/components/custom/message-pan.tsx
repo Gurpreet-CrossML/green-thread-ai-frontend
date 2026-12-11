@@ -574,7 +574,7 @@ function TyreStrip({ tyres }: { tyres: TyreRecommendation[] }) {
                     {index + 1}
                     {tyre.is_premium && (
                       <PremiumBadge className="absolute top-1.5 right-1.5 z-10" />
-                    ) }
+                    )}
                   </span>
                   {tyre.image_url ? (
                     <Image
